@@ -58,10 +58,18 @@
     const continueButton = document.getElementById('continueButton');
     const pauseButton = document.getElementById('pauseButton');
 
-    film.addEventListener('ended', () => {
+    const showContinue = () => {
       document.getElementById('videoStage').hidden = true;
       credits.classList.add('visible');
       credits.setAttribute('aria-hidden', 'false');
+    };
+
+    film.addEventListener('ended', showContinue);
+    film.addEventListener('timeupdate', () => {
+      if (film.duration && film.duration - film.currentTime < 0.5) showContinue();
+    });
+    film.addEventListener('pause', () => {
+      if (film.duration && film.duration - film.currentTime < 0.5) showContinue();
     });
 
     continueButton.addEventListener('click', () => {
