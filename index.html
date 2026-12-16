@@ -12,16 +12,19 @@
     .video-stage { display: grid; place-items: center; width: 100%; height: 100vh; height: 100svh; }
     video { display: block; width: 100%; height: 100%; object-fit: contain; background: #090909; }
     .credits { display: none; position: fixed; inset: 0; overflow: hidden; background: #090909; }
-    .credits.visible { display: block; }
-    .credits-copy { position: absolute; top: 100%; left: 50%; width: min(760px, 84vw); padding: 0 0 100vh; transform: translateX(-50%); text-align: center; font-size: clamp(20px, 2.5vw, 30px); line-height: 1.8; letter-spacing: .01em; animation: crawl 150s linear forwards; animation-play-state: paused; }
-    .credits.visible .credits-copy { animation-play-state: running; }
+    .credits.visible { display: grid; place-items: center; }
+    .continue { border: 1px solid #ffffff88; border-radius: 999px; padding: 16px 30px; color: #fff; background: transparent; font: 18px system-ui, sans-serif; cursor: pointer; }
+    .continue:hover { background: #ffffff16; }
+    .credits-copy { display: none; position: absolute; top: 100%; left: 50%; width: min(760px, 84vw); padding: 0 0 100vh; transform: translateX(-50%); text-align: center; font-size: clamp(20px, 2.5vw, 30px); line-height: 1.8; letter-spacing: .01em; animation: crawl 120s linear forwards; }
+    .credits.started .continue { display: none; }
+    .credits.started .credits-copy { display: block; animation-play-state: running; }
     .credits-copy p { margin: 0 0 1.35em; }
     .credits-copy .ending { margin-top: 2.5em; font-size: 1.15em; }
     .pause { position: fixed; z-index: 2; top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); border: 1px solid #ffffff66; border-radius: 999px; padding: 10px 16px; color: #fff; background: #090909cc; font: 15px system-ui, sans-serif; cursor: pointer; }
     .pause:focus-visible { outline: 2px solid white; outline-offset: 3px; }
     @keyframes crawl { from { top: 100%; } to { top: -100%; } }
     @media (prefers-reduced-motion: reduce) {
-      .credits-copy { animation-duration: 240s; }
+      .credits-copy { animation-duration: 190s; }
     }
   </style>
 </head>
@@ -32,6 +35,7 @@
     </video>
   </main>
   <section class="credits" id="credits" aria-label="Текст после видео" aria-hidden="true">
+    <button class="continue" id="continueButton" type="button">Продолжить</button>
     <button class="pause" id="pauseButton" type="button" aria-pressed="false">Пауза титров</button>
     <div class="credits-copy" id="creditsCopy">
       <p>Я не знаю, как ты отреагируешь на это, но мне тяжело молчать, правда. Прости, что пишу на русском, такой текст мне проще писать так.</p>
@@ -51,6 +55,7 @@
     const film = document.getElementById('film');
     const credits = document.getElementById('credits');
     const creditsCopy = document.getElementById('creditsCopy');
+    const continueButton = document.getElementById('continueButton');
     const pauseButton = document.getElementById('pauseButton');
 
     film.addEventListener('ended', () => {
@@ -58,6 +63,13 @@
       credits.classList.add('visible');
       credits.setAttribute('aria-hidden', 'false');
     });
+
+    continueButton.addEventListener('click', () => {
+      credits.classList.add('started');
+      pauseButton.style.display = 'block';
+    });
+
+    pauseButton.style.display = 'none';
 
     pauseButton.addEventListener('click', () => {
       const paused = creditsCopy.style.animationPlayState === 'paused';
