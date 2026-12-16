@@ -7,14 +7,64 @@
   <title></title>
   <style>
     * { box-sizing: border-box; }
-    html, body { width: 100%; min-height: 100%; margin: 0; }
-    body { display: grid; place-items: center; background: #090909; }
-    video { display: block; width: 100%; height: 100vh; height: 100svh; object-fit: contain; background: #090909; }
+    html, body { width: 100%; min-height: 100%; margin: 0; background: #090909; color: #fff; }
+    body { font-family: Georgia, 'Times New Roman', serif; }
+    .video-stage { display: grid; place-items: center; width: 100%; height: 100vh; height: 100svh; }
+    video { display: block; width: 100%; height: 100%; object-fit: contain; background: #090909; }
+    .credits { display: none; position: fixed; inset: 0; overflow: hidden; background: #090909; }
+    .credits.visible { display: block; }
+    .credits-copy { position: absolute; top: 100%; left: 50%; width: min(760px, 84vw); padding: 0 0 100vh; transform: translateX(-50%); text-align: center; font-size: clamp(20px, 2.5vw, 30px); line-height: 1.8; letter-spacing: .01em; animation: crawl 150s linear forwards; animation-play-state: paused; }
+    .credits.visible .credits-copy { animation-play-state: running; }
+    .credits-copy p { margin: 0 0 1.35em; }
+    .credits-copy .ending { margin-top: 2.5em; font-size: 1.15em; }
+    .pause { position: fixed; z-index: 2; top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); border: 1px solid #ffffff66; border-radius: 999px; padding: 10px 16px; color: #fff; background: #090909cc; font: 15px system-ui, sans-serif; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    @keyframes crawl { from { top: 100%; } to { top: -100%; } }
+    @media (prefers-reduced-motion: reduce) {
+      .credits-copy { animation-duration: 240s; }
+    }
   </style>
 </head>
 <body>
-  <video controls playsinline preload="metadata">
-    <source src="video.mp4" type="video/mp4">
-  </video>
+  <main class="video-stage" id="videoStage">
+    <video id="film" controls playsinline preload="metadata">
+      <source src="video.mp4" type="video/mp4">
+    </video>
+  </main>
+  <section class="credits" id="credits" aria-label="Текст после видео" aria-hidden="true">
+    <button class="pause" id="pauseButton" type="button" aria-pressed="false">Пауза титров</button>
+    <div class="credits-copy" id="creditsCopy">
+      <p>Я не знаю, как ты отреагируешь на это, но мне тяжело молчать, правда. Прости, что пишу на русском, такой текст мне проще писать так.</p>
+      <p>Эти дни, которые мы не вместе, я очень много думал, прокручивал все наши моменты, начиная с первого дня, как тебя увидел, и по последний, каждый разговор, всё, что было. И сейчас я максимально понимаю, что относился к тебе недостаточно хорошо, а я думал, что это не так, что делаю всё правильно. Как оказалось, я ошибался.</p>
+      <p>Подумав про нашу годовщину, я понял, насколько такой важный день для нас двоих я обесценил тем, что просто пришёл и подарил кольцо, а не придумал, как нам провести вместе этот день — 30 ноября.</p>
+      <p>Когда ты сказала про картину, в тот момент у меня сердце облилось кровью. Я даже не помню, когда говорил про компаса подрывника, насколько это было давно, а ты запомнила это и подарила картину, которая связана с этим. Так же про сладости — ты подумала про меня и запомнила особые моменты.</p>
+      <p>За эти дни я очень много думал и понимаю, что к этому всему привёл исключительно я, а ты, наоборот, всё это время старалась не допустить этого.</p>
+      <p>Я думаю, ты знаешь, как мне легко переставать общаться с людьми, кто бы это ни был, но это особый случай, где я так сделать не могу и не хочу. В любом случае спустя время можно забыть всё. Это дело не в привязанности, а в моём выборе и чувствах к тебе.</p>
+      <p>Я пишу этот текст, так как хочу с тобой поговорить, попытаться решить это всё и наладить наши отношения. Я услышал решение твоё и уважаю его, но ведь если люди любят, они будут стараться сохранить отношения и исправлять свои ошибки, что я и хочу сделать.</p>
+      <p>Тут только мой проёб во всём этом, и захочешь ли ты поговорить, чтобы что-то поменять, — это зависит только от тебя. В любом случае я буду уважать твоё решение, так как я уверен в тебе и в твоих поступках, как ни в ком.</p>
+      <p>За всё время наших отношений я часто думал обо всём и постоянно был рад, что жизнь меня свела с таким прекрасным человеком, как ты. Тот период жизни, который я с тобой пережил, я не забуду никогда: наши моменты, разговоры по телефону и всё, что было.</p>
+      <p>Именно поэтому и хочу поговорить, ведь я правда люблю тебя и скучаю, солнце 😒</p>
+      <p class="ending">Дай мне шанс</p>
+    </div>
+  </section>
+  <script>
+    const film = document.getElementById('film');
+    const credits = document.getElementById('credits');
+    const creditsCopy = document.getElementById('creditsCopy');
+    const pauseButton = document.getElementById('pauseButton');
+
+    film.addEventListener('ended', () => {
+      document.getElementById('videoStage').hidden = true;
+      credits.classList.add('visible');
+      credits.setAttribute('aria-hidden', 'false');
+    });
+
+    pauseButton.addEventListener('click', () => {
+      const paused = creditsCopy.style.animationPlayState === 'paused';
+      creditsCopy.style.animationPlayState = paused ? 'running' : 'paused';
+      pauseButton.textContent = paused ? 'Пауза титров' : 'Продолжить титры';
+      pauseButton.setAttribute('aria-pressed', String(!paused));
+    });
+  </script>
 </body>
 </html>
